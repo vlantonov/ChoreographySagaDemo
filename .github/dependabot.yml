@@ -1,0 +1,72 @@
+# Dependabot configuration for the Choreography Saga demo.
+# Note: the inventory service uses C++/vcpkg, which Dependabot does not support.
+version: 2
+updates:
+  # GitHub Actions used by the CI workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - github-actions
+
+  # Order service (Go)
+  - package-ecosystem: gomod
+    directory: /services/order
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - go
+    groups:
+      go-dependencies:
+        patterns:
+          - "*"
+
+  # Payment service (Python)
+  - package-ecosystem: pip
+    directory: /services/payment
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - python
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  # Service container images
+  - package-ecosystem: docker
+    directory: /services/order
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - docker
+
+  - package-ecosystem: docker
+    directory: /services/payment
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - docker
+
+  - package-ecosystem: docker
+    directory: /services/inventory
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - docker
+
+  # Docker Compose stack
+  - package-ecosystem: docker-compose
+    directory: /deploy/compose
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - docker
