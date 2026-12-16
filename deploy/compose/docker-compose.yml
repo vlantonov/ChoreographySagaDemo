@@ -24,7 +24,7 @@ services:
   # Messaging: single-node Kafka in KRaft mode (no ZooKeeper) — tech-stack §12.
   # ---------------------------------------------------------------------------
   kafka:
-    image: apache/kafka:3.8.0
+    image: apache/kafka:4.3.1
     hostname: kafka
     ports:
       - "29092:29092" # host-facing listener for debugging / kafka-ui
@@ -54,7 +54,7 @@ services:
 
   # Create the saga topics explicitly with a single partition each (tech-stack §5.3).
   kafka-init:
-    image: apache/kafka:3.8.0
+    image: apache/kafka:4.3.1
     depends_on:
       kafka:
         condition: service_healthy
