@@ -2,7 +2,7 @@
 # Multi-stage build for the Order service (C-12).
 
 # ---- build stage ----
-FROM golang:1.23-alpine AS build
+FROM golang:1.25-alpine AS build
 WORKDIR /src
 RUN apk add --no-cache ca-certificates
 # Cache modules first for faster rebuilds.
