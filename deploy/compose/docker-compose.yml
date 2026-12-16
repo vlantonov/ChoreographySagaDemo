@@ -282,7 +282,7 @@ services:
       - loki
 
   tempo:
-    image: grafana/tempo:2.6.0
+    image: grafana/tempo:3.1.2
     command: ["-config.file=/etc/tempo/tempo.yaml"]
     volumes:
       - ../../observability/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
