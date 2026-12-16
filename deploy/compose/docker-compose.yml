@@ -239,7 +239,7 @@ services:
   #           Tempo (traces) / Loki (logs, via Promtail for container stdout).
   # ---------------------------------------------------------------------------
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.108.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
       - ../../observability/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
