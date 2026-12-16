@@ -2,7 +2,7 @@
 # Multi-stage build for the Payment service (C-12, tech-stack §13).
 
 # ---- build stage: install into a self-contained venv with uv ----
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 ENV UV_LINK_MODE=copy \
     VIRTUAL_ENV=/opt/venv \
@@ -15,7 +15,7 @@ COPY src ./src
 RUN uv pip install --no-cache .
 
 # ---- runtime stage ----
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 # librdkafka (confluent-kafka) and libpq (psycopg[binary]) ship inside the
 # wheels; only CA certificates are needed for OTLP/gRPC + Kafka TLS.
 RUN apt-get update \
