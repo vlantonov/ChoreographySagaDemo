@@ -14,6 +14,16 @@ using inventory::testing::FakeRepository;
 
 FakeRepository make_repo() { return FakeRepository({{"SKU-1", 5}, {"SKU-DEADBEEF", 0}}); }
 
+TEST(ReserveMetricLabel, UsesLowercaseSnakeCaseResults) {
+  // inventory_reserve_total `result` label must be lowercase snake_case to match
+  // payment_result_total / saga_terminal_total (tech-stack §9.3, defect D4).
+  EXPECT_STREQ(inventory::domain::to_metric_result(ReserveStatus::Reserved), "reserved");
+  EXPECT_STREQ(inventory::domain::to_metric_result(ReserveStatus::InsufficientStock),
+               "insufficient_stock");
+  EXPECT_STREQ(inventory::domain::to_metric_result(ReserveStatus::Unspecified),
+               "unspecified");
+}
+
 TEST(InventoryApp, ReserveSuccessDecrementsStock) {
   FakeRepository repo = make_repo();
   InventoryApp app(repo);

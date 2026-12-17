@@ -42,4 +42,19 @@ enum class ReservationState {
   return "STATUS_UNSPECIFIED";
 }
 
+// to_metric_result maps a reservation outcome to the lowercase snake_case value
+// used for the inventory_reserve_total `result` label, matching the
+// payment_result_total / saga_terminal_total convention (tech-stack §9.3).
+[[nodiscard]] inline const char* to_metric_result(ReserveStatus status) noexcept {
+  switch (status) {
+    case ReserveStatus::Reserved:
+      return "reserved";
+    case ReserveStatus::InsufficientStock:
+      return "insufficient_stock";
+    case ReserveStatus::Unspecified:
+      return "unspecified";
+  }
+  return "unspecified";
+}
+
 }  // namespace inventory::domain
