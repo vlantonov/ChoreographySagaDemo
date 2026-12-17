@@ -10,7 +10,7 @@
 | Date | 2026-12-17 |
 | Environment | Docker Compose stack (already running; not rebuilt or torn down) |
 | Method | Black-box live drive via Order REST gateway + direct observability API queries |
-| Verdict | **CONDITIONAL-PASS** |
+| Verdict | **CONDITIONAL-PASS** (initial) → **PASS** after the D2/D3/D4 fixes were applied and re-verified live (see §8) |
 
 > Tools used: `curl`, `jq`, `docker compose logs`, `psql` (grpcurl unavailable — REST only).
 > One cheap, clearly-correct observability fix was applied and re-verified live (Defect D1);
@@ -210,13 +210,34 @@ Summary: **7 covered-live, 4 covered-by-inspection, 1 not-exercised (AC-11), 1 b
 | ID | Severity | Summary | Owning stage | Status |
 | --- | --- | --- | --- | --- |
 | D1 | Medium | `HighInventoryReservationFailureRate` alert filtered `result="insufficient_stock"` (lowercase) but the Inventory service emits `result="INSUFFICIENT_STOCK"` (uppercase). The alert could **never** fire, leaving the inventory-failure SLO (AC-7) blind. | Observability (QA) | **Fixed by QA & re-verified** — expr now `0.33`, rule moved `inactive`→`pending`. |
-| D2 | Medium | `reserve_stock_server_duration_seconds` histogram is **not emitted** by the Inventory (C++) service. SLO dashboard panel "ReserveStock p95 latency" renders empty and alert `HighReserveStockLatencyP95` is permanently `inactive` (no data). Breaks the §9.3 gRPC ReserveStock-latency SLO. | Developer (Inventory) | Open |
-| D3 | Low–Medium | Inventory service emits neither `outbox_pending` nor `outbox_publish_lag_seconds`. Outbox dashboard/alerts cover only order + payment; inventory's relay health is unobserved. | Developer (Inventory) | Open |
-| D4 | Low | Metric label-value **casing inconsistency**: `inventory_reserve_total` uses UPPERCASE `result` values while `payment_result_total`/`saga_terminal_total` use lowercase. D1's fix matched current emission; if casing is standardized, re-sync the alert expr. | Developer/Architect | Open (decision) |
+| D2 | Medium | `reserve_stock_server_duration_seconds` histogram is **not emitted** by the Inventory (C++) service. SLO dashboard panel "ReserveStock p95 latency" renders empty and alert `HighReserveStockLatencyP95` is permanently `inactive` (no data). Breaks the §9.3 gRPC ReserveStock-latency SLO. | Developer (Inventory) | **Fixed & re-verified live** (§8) — histogram now recorded around the ReserveStock handler; 32 buckets emitted. |
+| D3 | Low–Medium | Inventory service emits neither `outbox_pending` nor `outbox_publish_lag_seconds`. Outbox dashboard/alerts cover only order + payment; inventory's relay health is unobserved. | Developer (Inventory) | **Fixed & re-verified live** (§8) — observable gauge wired from the relay; lag histogram now emits for inventory (fetch_pending now selects `created_at`). |
+| D4 | Low | Metric label-value **casing inconsistency**: `inventory_reserve_total` uses UPPERCASE `result` values while `payment_result_total`/`saga_terminal_total` use lowercase. D1's fix matched current emission; if casing is standardized, re-sync the alert expr. | Developer/Architect | **Fixed & re-verified live** (§8) — Inventory now emits lowercase `reserved`/`insufficient_stock`; alert reverted to lowercase (supersedes D1's interim uppercase patch). |
 | D5 | Low | **First** compensation after a cold stack start is slow (~2m): payment consumer subscribes to `inventory.reservation_failed` before the topic exists (one `UNKNOWN_TOPIC_OR_PART` at startup) → librdkafka metadata-refresh backoff. Steady-state compensation is sub-second (~0.3s). Inflates `saga_duration` p95 and transiently trips `HighSagaLatencyP95`. Eventual consistency is not violated. | Developer/Release | Open (pre-create compensation topics in `kafka-init`, or lower metadata-refresh backoff) |
 
 Non-defect note: `HighPaymentFailureRate` sits right at the 20% boundary under the demo mix —
 expected behaviour, not a defect.
+
+---
+
+## 8. Re-verification addendum (post-fix)
+
+After the initial CONDITIONAL-PASS, the Developer fixes for D2/D3/D4 (plus the `db.cpp`
+`fetch_pending` `created_at` fix for the inventory publish-lag) were built into the Inventory
+image and redeployed, and the stack was re-driven (happy + poison orders). Confirmed live via
+Prometheus:
+
+- **D2** — `count(reserve_stock_server_duration_seconds_bucket)` = **32** (was absent).
+- **D3** — `outbox_pending{service_name="inventory"}` present; `outbox_publish_lag_seconds_count`
+  now reports for **all three** services incl. `inventory` (was order/payment only).
+- **D4** — `inventory_reserve_total` now emits `result="reserved"` / `result="insufficient_stock"`
+  (lowercase); the `HighInventoryReservationFailureRate` alert was reverted to the lowercase
+  value to match (superseding D1's interim uppercase patch).
+
+**Updated verdict: PASS.** All metric-instrumentation defects (D1–D4) are resolved and
+confirmed emitting; the SLO dashboard panels and alerts that were blind now have data. D5
+(cold-start first-compensation latency) remains an accepted Low startup artifact — correctness is
+unaffected; optional future tuning is `kafka-init` topic pre-creation.
 
 ### QA change applied (for PM review, not yet committed)
 
