@@ -1,0 +1,25 @@
+# Build context hygiene for the inventory image (build context = repo root).
+# Keeps host-local build artifacts out of the image so a local `docker compose
+# build` matches a fresh CI checkout (prevents stale CMakeCache from a host
+# `services/inventory/build/` breaking the in-container configure).
+.git
+.github
+
+# C/C++ build trees and objects
+**/build/
+**/*.o
+**/*.obj
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.egg-info/
+
+# Go test binaries
+**/*.test
+
+# Editor/OS
+**/.DS_Store
