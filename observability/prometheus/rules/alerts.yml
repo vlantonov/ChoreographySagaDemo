@@ -66,9 +66,10 @@ groups:
           description: "Fewer than 95% of terminal sagas reached CONFIRMED over the last 5m."
 
       # Inventory reservation-failure rate. Warn > 20% over 5m.
+      # result value matches the enum name the Inventory service emits (uppercase).
       - alert: HighInventoryReservationFailureRate
         expr: |
-          sum(rate(inventory_reserve_total{result="insufficient_stock"}[5m]))
+          sum(rate(inventory_reserve_total{result="INSUFFICIENT_STOCK"}[5m]))
             /
           clamp_min(sum(rate(inventory_reserve_total[5m])), 1e-9)
             > 0.20
