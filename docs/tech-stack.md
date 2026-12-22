@@ -38,7 +38,7 @@
 
 | Service | Language | Rationale |
 | --- | --- | --- |
-| **Order** | **Go 1.23** | Order is the saga entry point and API front door. Go's first-class gRPC support, goroutine-based outbox relay, and `grpc-gateway` for REST make it the strongest fit for the coordination/entrypoint role. |
+| **Order** | **Go 1.26** | Order is the saga entry point and API front door. Go's first-class gRPC support, goroutine-based outbox relay, and `grpc-gateway` for REST make it the strongest fit for the coordination/entrypoint role. |
 | **Payment** | **Python 3.12** | Payment hosts the forced-failure logic and benefits from Python's readability for demonstrating business/compensation rules. Mature `confluent-kafka` and `grpcio` bindings. |
 | **Inventory** | **C++20** | Inventory exposes the **synchronous gRPC `ReserveStock` RPC** (§6). C++ demonstrates systems-language depth and pairs naturally with the performance-sensitive synchronous call. |
 
