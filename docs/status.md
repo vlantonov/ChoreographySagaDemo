@@ -17,7 +17,7 @@ New-project chain: **requirements-analyst → system-architect → developer →
 | Live regression | QA Engineer | ✅ PASS (v0.1.5) | Full Compose stack driven live: happy→CONFIRMED, payment-fail(66.06)→CANCELLED, inventory-fail(SKU-DEADBEEF)→CANCELLED full reverse chain; DB-verified; three signals + Grafana dashboards + Tempo↔Loki correlation confirmed. Found+fixed+re-verified D1-D4 (inventory SLO metric emission + lowercase labels + `.dockerignore`); D5 (cold-start latency) accepted. `docs/testing/live-regression-report.md`. |
 
 ## Key design decisions (from System Architect)
-- Language mapping: **Order=Go 1.23, Payment=Python 3.12, Inventory=C++20**.
+- Language mapping: **Order=Go 1.26, Payment=Python 3.12, Inventory=C++20**.
 - Sync gRPC leg: `Inventory.ReserveStock` (called by Payment); `ReleaseStock` for compensation.
 - SQL: PostgreSQL, database-per-service; polling outbox relay (`FOR UPDATE SKIP LOCKED`) + `processed_messages` idempotency table.
 - Kafka topics: `order.created`, `payment.processed`, `payment.failed`, `inventory.reserved`, `inventory.reservation_failed`, `payment.refunded`, `order.cancelled`.
