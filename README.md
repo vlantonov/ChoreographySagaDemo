@@ -312,7 +312,7 @@ Commands are per [docs/tech-stack.md](docs/tech-stack.md#L1) §13 and mirror the
 
 ### Order (Go)
 
-Built with Go 1.23 (the module declares `go 1.23`). From `services/order`:
+Built with Go 1.26 (the module declares `go 1.26`). From `services/order`:
 
 ```bash
 go build ./...

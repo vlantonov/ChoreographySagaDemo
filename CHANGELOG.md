@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Order Go toolchain raised to 1.26 to fix the CI image build.** A Dependabot bump of the
+  go-dependencies group (pgx/v5 5.13.0, go.opentelemetry.io/otel 1.48.0,
+  google.golang.org/grpc 1.85.0, grpc-gateway/v2 2.34.0, franz-go 1.22.4) lifted the Order
+  service's Go dependency floor, so `services/order/go.mod` now declares `go 1.26.0`. The
+  build toolchain was still on Go 1.23 and failed with
+  `go: go.mod requires go >= 1.26.0 (running go 1.23.12; GOTOOLCHAIN=local)`. The Dockerfile
+  build stage (`golang:1.23-alpine` → `golang:1.26-alpine`), CI `setup-go` (`1.23` → `1.26`),
+  `docs/tech-stack.md`, and `README.md` were all raised from Go 1.23 to Go 1.26 to match;
+  Order build/vet/test re-verified PASS.
+
 ## [0.1.5] — 2026-12-17
 
 ### Fixed

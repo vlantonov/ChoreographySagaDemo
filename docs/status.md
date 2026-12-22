@@ -17,7 +17,7 @@ New-project chain: **requirements-analyst → system-architect → developer →
 | Live regression | QA Engineer | ✅ PASS (v0.1.5) | Full Compose stack driven live: happy→CONFIRMED, payment-fail(66.06)→CANCELLED, inventory-fail(SKU-DEADBEEF)→CANCELLED full reverse chain; DB-verified; three signals + Grafana dashboards + Tempo↔Loki correlation confirmed. Found+fixed+re-verified D1-D4 (inventory SLO metric emission + lowercase labels + `.dockerignore`); D5 (cold-start latency) accepted. `docs/testing/live-regression-report.md`. |
 
 ## Key design decisions (from System Architect)
-- Language mapping: **Order=Go 1.23, Payment=Python 3.12, Inventory=C++20**.
+- Language mapping: **Order=Go 1.26, Payment=Python 3.12, Inventory=C++20**.
 - Sync gRPC leg: `Inventory.ReserveStock` (called by Payment); `ReleaseStock` for compensation.
 - SQL: PostgreSQL, database-per-service; polling outbox relay (`FOR UPDATE SKIP LOCKED`) + `processed_messages` idempotency table.
 - Kafka topics: `order.created`, `payment.processed`, `payment.failed`, `inventory.reserved`, `inventory.reservation_failed`, `payment.refunded`, `order.cancelled`.
@@ -64,6 +64,11 @@ New-project chain: **requirements-analyst → system-architect → developer →
 - Demo scripts `scripts/run-demo.sh` and `scripts/force-failure.sh` now shipped (target the
   Order REST gateway on :8080; drive happy-path and both forced-failure/compensation scenarios).
 - `services/order/go.mod` raised to `go 1.23` to match tech-stack/CI; README updated.
+- Order Go toolchain subsequently raised to `go 1.26`: a Dependabot bump of the
+  go-dependencies group (pgx/v5, otel, grpc, grpc-gateway, franz-go) lifted the Order
+  dependency floor, so `go.mod` now declares `go 1.26.0`. go.mod, Dockerfile build stage,
+  CI `setup-go`, tech-stack, and README all aligned to Go 1.26 to fix the failing CI image
+  build; build/vet/test re-verified PASS.
 
 ## Carry-forward (latency-SLO gap)
 - RESOLVED: services now emit `saga_duration_seconds`, `outbox_pending`, `outbox_publish_lag_seconds` (Order/Payment/Inventory) and `reserve_stock_server_duration_seconds` (Inventory); latency/lag alerts + dashboard panels added. C++ metric code verifies on the vcpkg/Docker build.
