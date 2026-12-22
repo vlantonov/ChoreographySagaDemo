@@ -1,5 +1,6 @@
 #include "inventory/grpc_server.hpp"
 
+#include <chrono>
 #include <string>
 
 #include "inventory/obs.hpp"
@@ -40,6 +41,7 @@ InventoryServiceImpl::InventoryServiceImpl(app::InventoryApp& application)
   const auto in_tp = traceparent.empty() ? obs::inject_traceparent() : traceparent;
   obs::SpanScope span = obs::start_span("ReserveStock", in_tp);
 
+  const auto started_at = std::chrono::steady_clock::now();
   const app::ReserveResult result = app_.reserve_stock(
       request->saga_id(), request->idempotency_key(), request->sku(),
       request->quantity(), obs::inject_traceparent());
@@ -47,7 +49,16 @@ InventoryServiceImpl::InventoryServiceImpl(app::InventoryApp& application)
   response->set_status(to_proto(result.status));
   response->set_reservation_id(result.reservation_id);
   response->set_message(result.message);
-  obs::record_reserve(domain::to_string(result.status));
+
+  // Record the ReserveStock SLO metrics (tech-stack §9.3) on both the reserved
+  // and insufficient-stock outcomes, using the lowercase snake_case result
+  // label shared with payment_result_total / saga_terminal_total.
+  const char* result_label = domain::to_metric_result(result.status);
+  const double elapsed_seconds =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - started_at)
+          .count();
+  obs::record_reserve(result_label);
+  obs::record_reserve_duration(elapsed_seconds, result_label);
   return ::grpc::Status::OK;
 }
 

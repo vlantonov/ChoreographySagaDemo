@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] — 2026-12-17
+
+### Fixed
+
+- **Live post-release regression hardening.** A full Docker Compose regression (happy path +
+  both forced-failure/compensation paths, DB-verified, three signals + Grafana dashboards and
+  trace↔log correlation) surfaced and fixed several observability gaps that code-only
+  verification could not catch:
+  - Inventory now emits `reserve_stock_server_duration_seconds` (recorded around the ReserveStock
+    gRPC handler), `outbox_pending` (observable gauge from the relay), and
+    `outbox_publish_lag_seconds` (the relay's `fetch_pending` now selects `created_at` so the lag
+    sample is recorded) — previously empty SLO panels/alerts now have data for all three services.
+  - `inventory_reserve_total` result labels are now lowercase snake_case (`reserved` /
+    `insufficient_stock`) to match the other services; `HighInventoryReservationFailureRate` was
+    re-synced to the lowercase value.
+  - Added a repo-root `.dockerignore` so a local `docker compose build` of the inventory image
+    excludes a host-local `build/` tree whose stale `CMakeCache.txt` otherwise aborted the
+    in-container configure (CI was unaffected; local builds now match CI).
+
 ## [0.1.4] — 2026-09-26
 
 ### Changed
@@ -118,6 +137,7 @@ transactions across three services and databases.
 - **D2 — refund trigger:** Payment now refunds only on `inventory.reservation_failed`; the
   redundant `order.cancelled` refund path was removed so a payment is not refunded twice.
 
+[0.1.5]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.5
 [0.1.4]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.4
 [0.1.3]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.3
 [0.1.2]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.2

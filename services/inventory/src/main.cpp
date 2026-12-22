@@ -43,6 +43,11 @@ int main() {
   inventory::app::InventoryApp app(db);
   inventory::outbox::Relay relay(db, producer, cfg.relay_batch_size);
 
+  // Observable outbox_pending gauge: the callback reads the relay's live backlog
+  // depth on each metric collection (tech-stack §9.3).
+  inventory::obs::register_outbox_pending_gauge(
+      [&relay] { return relay.pending_count(); });
+
   // gRPC server (the synchronous reservation leg).
   inventory::grpcapi::InventoryServiceImpl service(app);
   grpc::ServerBuilder builder;

@@ -1,5 +1,6 @@
 #include "inventory/db.hpp"
 
+#include <chrono>
 #include <mutex>
 #include <optional>
 
@@ -131,16 +132,26 @@ std::vector<outbox::Record> Database::fetch_pending(int limit) {
   pqxx::work tx(impl_->conn);
   const pqxx::result rows = tx.exec_params(
       "SELECT id::text, topic, aggregate_id, payload::text, "
-      "COALESCE(headers->>'traceparent', '') "
+      "COALESCE(headers->>'traceparent', ''), "
+      "extract(epoch from created_at) "
       "FROM outbox WHERE status = 'PENDING' ORDER BY created_at "
       "FOR UPDATE SKIP LOCKED LIMIT $1",
       limit);
   std::vector<outbox::Record> out;
   out.reserve(rows.size());
   for (const auto& r : rows) {
-    out.push_back(outbox::Record{
+    outbox::Record rec{
         r[0].as<std::string>(), r[1].as<std::string>(), r[2].as<std::string>(),
-        r[3].as<std::string>(), r[4].as<std::string>()});
+        r[3].as<std::string>(), r[4].as<std::string>()};
+    // created_at backs the outbox_publish_lag_seconds SLI; populate it so the
+    // relay records the sample (epoch default would suppress it).
+    const double epoch_s = r[5].as<double>(0.0);
+    if (epoch_s > 0.0) {
+      rec.created_at = std::chrono::system_clock::time_point{
+          std::chrono::duration_cast<std::chrono::system_clock::duration>(
+              std::chrono::duration<double>(epoch_s))};
+    }
+    out.push_back(std::move(rec));
   }
   tx.commit();
   return out;

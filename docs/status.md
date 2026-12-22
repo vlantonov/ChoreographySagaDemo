@@ -14,6 +14,7 @@ New-project chain: **requirements-analyst → system-architect → developer →
 | QA / Verification | QA Engineer | ✅ Conditional-pass | Go/Py/C++ suites pass; D1/D2 fixed & re-verified; D3 doc fixed; D4 accepted. Live regression after Release. |
 | Release / Packaging | Release Engineer | ✅ Done (metrics loop next) | Compose+Helm+K8s, OTel/Prom/Loki/Tempo/Grafana, alerts, SLO+trace-log dashboards, CI. Env footgun fixed; latency-SLO metrics gap flagged. |
 | Documentation | Technical Writer | ✅ Done | Top-level `README.md` (portfolio overview, both sequence diagrams, quickstart, forced-failure demo, observability, deploy/build/test) + `CHANGELOG.md` (Keep a Changelog, `[Unreleased]` for PM to finalize). Doc drift flagged (see below). |
+| Live regression | QA Engineer | ✅ PASS (v0.1.5) | Full Compose stack driven live: happy→CONFIRMED, payment-fail(66.06)→CANCELLED, inventory-fail(SKU-DEADBEEF)→CANCELLED full reverse chain; DB-verified; three signals + Grafana dashboards + Tempo↔Loki correlation confirmed. Found+fixed+re-verified D1-D4 (inventory SLO metric emission + lowercase labels + `.dockerignore`); D5 (cold-start latency) accepted. `docs/testing/live-regression-report.md`. |
 
 ## Key design decisions (from System Architect)
 - Language mapping: **Order=Go 1.23, Payment=Python 3.12, Inventory=C++20**.
