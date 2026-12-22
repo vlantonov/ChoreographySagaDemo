@@ -21,7 +21,7 @@
 
 Commands taken from `docs/tech-stack.md` §13.
 
-### Order (Go 1.23) — PASS
+### Order (Go 1.26) — PASS
 
 - `go build ./...` → **success**.
 - `go test ./...` → **8/8 tests PASS**.
