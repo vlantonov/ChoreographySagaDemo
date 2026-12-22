@@ -46,6 +46,10 @@ New-project chain: **requirements-analyst → system-architect → developer →
   downcast) → v0.1.3 (PATCH). Full inventory image now builds end-to-end in CI.
 - Hardening (Release Engineer): pinned vcpkg to tag `2026.07.29` + matching `builtin-baseline`
   and a release-only overlay triplet (reproducible, ~half build time) → v0.1.4 (PATCH), CI green.
+- Maintenance (CI image build): Order Go toolchain raised to 1.26 (Dependabot go-dependencies
+  bump lifted the dependency floor) — go.mod/Dockerfile/CI/tech-stack/README aligned → v0.1.6
+  (PATCH), build/vet/test re-verified PASS. CHANGELOG `[Unreleased]` finalized into released
+  0.1.6 (2026-12-22).
 
 ## Post-release maintenance
 - **CI fix (C++ Inventory):** the outbox SLO-metrics change left three interface members

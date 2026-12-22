@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.6] — 2026-12-22
+
 ### Fixed
 
 - **Order Go toolchain raised to 1.26 to fix the CI image build.** A Dependabot bump of the
@@ -151,6 +153,7 @@ transactions across three services and databases.
 - **D2 — refund trigger:** Payment now refunds only on `inventory.reservation_failed`; the
   redundant `order.cancelled` refund path was removed so a payment is not refunded twice.
 
+[0.1.6]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.6
 [0.1.5]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.5
 [0.1.4]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.4
 [0.1.3]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.3
