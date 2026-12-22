@@ -64,6 +64,11 @@ New-project chain: **requirements-analyst → system-architect → developer →
 - Demo scripts `scripts/run-demo.sh` and `scripts/force-failure.sh` now shipped (target the
   Order REST gateway on :8080; drive happy-path and both forced-failure/compensation scenarios).
 - `services/order/go.mod` raised to `go 1.23` to match tech-stack/CI; README updated.
+- Order Go toolchain subsequently raised to `go 1.26`: a Dependabot bump of the
+  go-dependencies group (pgx/v5, otel, grpc, grpc-gateway, franz-go) lifted the Order
+  dependency floor, so `go.mod` now declares `go 1.26.0`. go.mod, Dockerfile build stage,
+  CI `setup-go`, tech-stack, and README all aligned to Go 1.26 to fix the failing CI image
+  build; build/vet/test re-verified PASS.
 
 ## Carry-forward (latency-SLO gap)
 - RESOLVED: services now emit `saga_duration_seconds`, `outbox_pending`, `outbox_publish_lag_seconds` (Order/Payment/Inventory) and `reserve_stock_server_duration_seconds` (Inventory); latency/lag alerts + dashboard panels added. C++ metric code verifies on the vcpkg/Docker build.
