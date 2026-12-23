@@ -5,6 +5,41 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.1.6] — 2026-12-22
+
+### Fixed
+
+- **Order Go toolchain raised to 1.26 to fix the CI image build.** A Dependabot bump of the
+  go-dependencies group (pgx/v5 5.13.0, go.opentelemetry.io/otel 1.48.0,
+  google.golang.org/grpc 1.85.0, grpc-gateway/v2 2.34.0, franz-go 1.22.4) lifted the Order
+  service's Go dependency floor, so `services/order/go.mod` now declares `go 1.26.0`. The
+  build toolchain was still on Go 1.23 and failed with
+  `go: go.mod requires go >= 1.26.0 (running go 1.23.12; GOTOOLCHAIN=local)`. The Dockerfile
+  build stage (`golang:1.23-alpine` → `golang:1.26-alpine`), CI `setup-go` (`1.23` → `1.26`),
+  `docs/tech-stack.md`, and `README.md` were all raised from Go 1.23 to Go 1.26 to match;
+  Order build/vet/test re-verified PASS.
+
+## [0.1.5] — 2026-12-17
+
+### Fixed
+
+- **Live post-release regression hardening.** A full Docker Compose regression (happy path +
+  both forced-failure/compensation paths, DB-verified, three signals + Grafana dashboards and
+  trace↔log correlation) surfaced and fixed several observability gaps that code-only
+  verification could not catch:
+  - Inventory now emits `reserve_stock_server_duration_seconds` (recorded around the ReserveStock
+    gRPC handler), `outbox_pending` (observable gauge from the relay), and
+    `outbox_publish_lag_seconds` (the relay's `fetch_pending` now selects `created_at` so the lag
+    sample is recorded) — previously empty SLO panels/alerts now have data for all three services.
+  - `inventory_reserve_total` result labels are now lowercase snake_case (`reserved` /
+    `insufficient_stock`) to match the other services; `HighInventoryReservationFailureRate` was
+    re-synced to the lowercase value.
+  - Added a repo-root `.dockerignore` so a local `docker compose build` of the inventory image
+    excludes a host-local `build/` tree whose stale `CMakeCache.txt` otherwise aborted the
+    in-container configure (CI was unaffected; local builds now match CI).
+
 ## [0.1.4] — 2026-09-26
 
 ### Changed
@@ -118,6 +153,8 @@ transactions across three services and databases.
 - **D2 — refund trigger:** Payment now refunds only on `inventory.reservation_failed`; the
   redundant `order.cancelled` refund path was removed so a payment is not refunded twice.
 
+[0.1.6]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.6
+[0.1.5]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.5
 [0.1.4]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.4
 [0.1.3]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.3
 [0.1.2]: https://github.com/vladiant/ChoreographySagaDemo/releases/tag/v0.1.2

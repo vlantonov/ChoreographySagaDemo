@@ -66,6 +66,8 @@ groups:
           description: "Fewer than 95% of terminal sagas reached CONFIRMED over the last 5m."
 
       # Inventory reservation-failure rate. Warn > 20% over 5m.
+      # result value matches the lowercase snake_case label the Inventory service
+      # emits, consistent with payment_result_total / saga_terminal_total.
       - alert: HighInventoryReservationFailureRate
         expr: |
           sum(rate(inventory_reserve_total{result="insufficient_stock"}[5m]))
