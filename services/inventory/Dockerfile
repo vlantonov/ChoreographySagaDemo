@@ -2,7 +2,7 @@
 # Multi-stage build for the Inventory service (C-12, tech-stack §13).
 
 # ---- build stage: compile with CMake + vcpkg (manifest mode) ----
-FROM ubuntu:24.04 AS build
+FROM ubuntu:26.04 AS build
 ENV DEBIAN_FRONTEND=noninteractive \
     VCPKG_ROOT=/opt/vcpkg \
     VCPKG_DEFAULT_BINARY_CACHE=/opt/vcpkg-cache
@@ -42,7 +42,7 @@ RUN --mount=type=cache,target=/opt/vcpkg-cache \
     && cmake --build build --target inventory_server
 
 # ---- runtime stage: slim image with only the runtime shared libraries ----
-FROM ubuntu:24.04 AS runtime
+FROM ubuntu:26.04 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates libpq5 \
     && rm -rf /var/lib/apt/lists/*
