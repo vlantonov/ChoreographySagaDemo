@@ -273,7 +273,7 @@ services:
       - "3100:3100"
 
   promtail:
-    image: grafana/promtail:3.1.1
+    image: grafana/promtail:3.6.8
     command: ["-config.file=/etc/promtail/promtail.yaml"]
     volumes:
       - ../../observability/loki/promtail.yaml:/etc/promtail/promtail.yaml:ro
